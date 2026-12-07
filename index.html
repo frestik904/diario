@@ -57,7 +57,6 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/70 dark:bg-slate-900/70 backdrop-blur-lg border-b border-white/20 dark:border-slate-800/50 shadow-sm">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -196,7 +195,6 @@
     let currentFilter = 'pending';
     let currentTab = 'tasks';
     
-    // VARIABILI PER PREVENIRE IL BUG DELLA SOVRASCRITTURA
     let isSavingTasks = false;
     let isSavingNotes = false;
 
@@ -228,12 +226,9 @@
     function saveTasks() {
       isSavingTasks = true;
       showSyncStatus('saving');
-      
-      // Creiamo una copia profonda per evitare che Firebase modifichi l'array originale
-      const tasksToSave = JSON.parse(JSON.stringify(tasks));
-      
-      set(tasksRef, tasksToSave).then(() => {
-        // Il flag isSavingTasks verrà messo a false solo quando Firebase ci conferma i dati nel listener qui sotto
+      set(tasksRef, tasks).then(() => {
+        showSyncStatus('synced');
+        setTimeout(() => { isSavingTasks = false; }, 1000); 
       }).catch((error) => {
         console.error("Errore Firebase tasks:", error);
         showSyncStatus('offline');
@@ -245,11 +240,9 @@
     function saveNotes() {
       isSavingNotes = true;
       showSyncStatus('saving');
-      
-      const notesToSave = JSON.parse(JSON.stringify(notes));
-      
-      set(notesRef, notesToSave).then(() => {
-        // Stessa logica per le note
+      set(notesRef, notes).then(() => {
+        showSyncStatus('synced');
+        setTimeout(() => { isSavingNotes = false; }, 1000);
       }).catch((error) => {
         console.error("Errore Firebase notes:", error);
         showSyncStatus('offline');
@@ -357,7 +350,7 @@
 
         const overdue = !task.done && isOverdue(task.due);
 
-        // PULSANTI VISIBILI SU MOBILE (opacity-100 md:opacity-0 md:group-hover:opacity-100)
+        // Pulsanti sempre visibili su mobile
         el.innerHTML = `
           <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500 shadow-sm shadow-primary-500/50' : 'border-slate-300 dark:border-slate-600 hover:border-primary-500'} flex items-center justify-center transition-all duration-200 hover:scale-110">
             ${task.done ? '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
@@ -388,37 +381,42 @@
           </div>
         `;
 
+        // --- IL FIX DEFINITIVO ---
         el.querySelector('.toggle-btn').addEventListener('click', (e) => {
           const btn = e.currentTarget;
           
           if (!task.done) {
-            btn.classList.add('bg-emerald-500', 'border-emerald-500', 'animate-pop');
-            btn.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
-            
-            // Impostiamo done = true e salviamo SUBITO
+            // 1. Il dato viene aggiornato IMMEDIATAMENTE. Nessun timeout, nessuna attesa.
             task.done = true;
             saveTasks();   
             toast('Segnata come fatta ✓');
-
-            // Ritardiamo solo l'aggiornamento grafico di 300ms per l'animazione
+            
+            // 2. L'animazione visiva parte subito
+            btn.classList.add('bg-emerald-500', 'border-emerald-500', 'animate-pop');
+            btn.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+            
+            // 3. Solo la grafica aspetta 300ms, ma i dati sono già salvi
             setTimeout(() => {
               renderTasks(); 
             }, 300);
           } else {
             task.done = false;
-            renderTasks(); 
             saveTasks();   
+            renderTasks(); 
             toast('Rimessa tra le cose da fare');
           }
         });
 
         el.querySelector('.delete-btn').addEventListener('click', () => {
           if (confirm('Eliminare questa cosa da fare?')) {
+            // Aggiorniamo subito i dati per evitare conflitti col database
+            const originalTasks = [...tasks];
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            
             el.classList.add('animate-slide-out');
             setTimeout(() => {
-              tasks = tasks.filter(t => t.id !== task.id);
               renderTasks(); 
-              saveTasks();
               toast('Eliminata');
             }, 300);
           }
@@ -434,8 +432,8 @@
           task.title = newTitle.trim() || task.title;
           task.desc = newDesc.trim();
           task.due = newDue.trim() || null;
-          renderTasks(); 
           saveTasks();
+          renderTasks(); 
           toast('Modificata');
         });
 
@@ -473,8 +471,8 @@
         done: false,
         created: Date.now()
       });
-      renderTasks(); 
       saveTasks();   
+      renderTasks(); 
       $('#taskForm').reset();
       
       if (window.innerWidth < 768) {
@@ -511,8 +509,8 @@
         el.querySelector('.delete-note').addEventListener('click', () => {
           if (confirm('Eliminare questa nota?')) {
             notes = notes.filter(n => n.id !== note.id);
-            renderNotes(); 
             saveNotes();
+            renderNotes(); 
             toast('Nota eliminata');
           }
         });
@@ -528,8 +526,8 @@
         content: $('#noteContent').value.trim(),
         created: Date.now()
       });
-      renderNotes(); 
       saveNotes();
+      renderNotes(); 
       $('#noteForm').reset();
       toast('Nota salvata');
     });
@@ -556,10 +554,10 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.tasks)) tasks = data.tasks;
           if (Array.isArray(data.notes)) notes = data.notes;
-          renderTasks(); 
-          renderNotes(); 
           saveTasks();
           saveNotes();
+          renderTasks(); 
+          renderNotes(); 
           toast('Dati importati con successo!');
         } catch {
           toast('File non valido');
@@ -569,46 +567,20 @@
       e.target.value = '';
     });
 
-    // ========== SISTEMA DI SINCRONIZZAZIONE BLINDATO ==========
-    
+    // Sincronizzazione con lucchetto anti-sovrascrittura
     onValue(tasksRef, (snapshot) => {
+      if (isSavingTasks) return; // Ignora gli aggiornamenti di Firebase mentre stiamo salvando
       const data = snapshot.val();
-      const newTasks = data ? Object.values(data) : [];
-      
-      // Se stiamo salvando, controlliamo se i dati in arrivo sono quelli che abbiamo appena inviato
-      if (isSavingTasks) {
-        if (JSON.stringify(newTasks) === JSON.stringify(tasks)) {
-          isSavingTasks = false; // Il salvataggio è andato a buon fine
-          showSyncStatus('synced');
-        } else {
-          return; // È una vecchia copia dei dati, la ignoriamo per non sovrascrivere la nostra modifica
-        }
-      }
-      
-      if (JSON.stringify(newTasks) !== JSON.stringify(tasks)) {
-        tasks = newTasks;
-        renderTasks();
-      }
+      tasks = data ? Object.values(data) : [];
+      renderTasks();
       showSyncStatus('synced');
     });
 
     onValue(notesRef, (snapshot) => {
+      if (isSavingNotes) return; 
       const data = snapshot.val();
-      const newNotes = data ? Object.values(data) : [];
-      
-      if (isSavingNotes) {
-        if (JSON.stringify(newNotes) === JSON.stringify(notes)) {
-          isSavingNotes = false;
-          showSyncStatus('synced');
-        } else {
-          return; 
-        }
-      }
-      
-      if (JSON.stringify(newNotes) !== JSON.stringify(notes)) {
-        notes = newNotes;
-        renderNotes();
-      }
+      notes = data ? Object.values(data) : [];
+      renderNotes();
       showSyncStatus('synced');
     });
 
