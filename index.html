@@ -173,6 +173,10 @@
     let notes = [];
     let currentFilter = 'pending';
     let currentTab = 'tasks';
+    
+    // Flag per prevenire il conflitto di sovrascrittura durante il salvataggio
+    let isSavingTasks = false;
+    let isSavingNotes = false;
 
     // ========== Helpers ==========
     const $ = (sel) => document.querySelector(sel);
@@ -193,13 +197,32 @@
     }
 
     function saveTasks() {
+      isSavingTasks = true;
       showSyncStatus('saving');
-      set(tasksRef, tasks).then(() => showSyncStatus('synced')).catch(() => showSyncStatus('offline'));
+      set(tasksRef, tasks).then(() => {
+        showSyncStatus('synced');
+        // Rilascia il lucchetto dopo 1 secondo per permettere a Firebase di sincronizzarsi
+        setTimeout(() => { isSavingTasks = false; }, 1000); 
+      }).catch((error) => {
+        console.error("Errore Firebase tasks:", error);
+        showSyncStatus('offline');
+        isSavingTasks = false;
+        toast("Errore di connessione");
+      });
     }
 
     function saveNotes() {
+      isSavingNotes = true;
       showSyncStatus('saving');
-      set(notesRef, notes).then(() => showSyncStatus('synced')).catch(() => showSyncStatus('offline'));
+      set(notesRef, notes).then(() => {
+        showSyncStatus('synced');
+        setTimeout(() => { isSavingNotes = false; }, 1000);
+      }).catch((error) => {
+        console.error("Errore Firebase notes:", error);
+        showSyncStatus('offline');
+        isSavingNotes = false;
+        toast("Errore di connessione");
+      });
     }
 
     function toast(msg) {
@@ -322,13 +345,15 @@
 
         el.querySelector('.toggle-btn').addEventListener('click', () => {
           task.done = !task.done;
-          saveTasks();
+          renderTasks(); // Aggiorna subito la grafica
+          saveTasks();   // Poi salva
           toast(task.done ? 'Segnata come fatta ✓' : 'Rimessa tra le cose da fare');
         });
 
         el.querySelector('.delete-btn').addEventListener('click', () => {
           if (confirm('Eliminare questa cosa da fare?')) {
             tasks = tasks.filter(t => t.id !== task.id);
+            renderTasks(); // Aggiorna subito
             saveTasks();
             toast('Eliminata');
           }
@@ -344,6 +369,7 @@
           task.title = newTitle.trim() || task.title;
           task.desc = newDesc.trim();
           task.due = newDue.trim() || null;
+          renderTasks(); // Aggiorna subito
           saveTasks();
           toast('Modificata');
         });
@@ -384,7 +410,8 @@
         done: false,
         created: Date.now()
       });
-      saveTasks();
+      renderTasks(); // Aggiorna subito la grafica (così non "sparisce")
+      saveTasks();   // Poi invia a Firebase
       $('#taskForm').reset();
       toast('Aggiunta!');
     });
@@ -413,6 +440,7 @@
         el.querySelector('.delete-note').addEventListener('click', () => {
           if (confirm('Eliminare questa nota?')) {
             notes = notes.filter(n => n.id !== note.id);
+            renderNotes(); // Aggiorna subito
             saveNotes();
             toast('Nota eliminata');
           }
@@ -429,6 +457,7 @@
         content: $('#noteContent').value.trim(),
         created: Date.now()
       });
+      renderNotes(); // Aggiorna subito
       saveNotes();
       $('#noteForm').reset();
       toast('Nota salvata');
@@ -457,6 +486,8 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.tasks)) tasks = data.tasks;
           if (Array.isArray(data.notes)) notes = data.notes;
+          renderTasks(); // Aggiorna subito
+          renderNotes(); // Aggiorna subito
           saveTasks();
           saveNotes();
           toast('Dati importati con successo!');
@@ -470,8 +501,9 @@
 
     // ========== Inizializzazione e Sincronizzazione in Tempo Reale ==========
     
-    // Ascolta i cambiamenti dal database e aggiorna la grafica
+    // Ascolta i cambiamenti dal database
     onValue(tasksRef, (snapshot) => {
+      if (isSavingTasks) return; // Se stiamo salvando, ignora i dati vecchi dal server
       const data = snapshot.val();
       tasks = data ? Object.values(data) : [];
       renderTasks();
@@ -479,6 +511,7 @@
     });
 
     onValue(notesRef, (snapshot) => {
+      if (isSavingNotes) return; // Se stiamo salvando, ignora i dati vecchi dal server
       const data = snapshot.val();
       notes = data ? Object.values(data) : [];
       renderNotes();
