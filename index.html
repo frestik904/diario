@@ -12,16 +12,9 @@
         extend: {
           colors: {
             primary: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
+              50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+              400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+              800: '#075985', 900: '#0c4a6e',
             }
           }
         }
@@ -50,7 +43,11 @@
         </div>
         <div>
           <h1 class="font-bold text-lg leading-tight">Diario a Due</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Il vostro spazio condiviso</p>
+          <div class="flex items-center gap-2">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Il vostro spazio condiviso</p>
+            <!-- Indicatore di sincronizzazione -->
+            <span id="syncStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">Connessione...</span>
+          </div>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -148,10 +145,32 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
-  <script>
+  <!-- Script con Firebase (Modulo) -->
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+    // Configurazione Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkfisfhcBgOeGxn3qDTvzlyNl4elPnKaQ",
+      authDomain: "diario-6eee6.firebaseapp.com",
+      databaseURL: "https://diario-6eee6-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "diario-6eee6",
+      storageBucket: "diario-6eee6.firebasestorage.app",
+      messagingSenderId: "346303554192",
+      appId: "1:346303554192:web:75c5500175411dbc4b2e15"
+    };
+
+    // Inizializza Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const tasksRef = ref(db, 'tasks');
+    const notesRef = ref(db, 'notes');
+
     // ========== State ==========
-    let tasks = JSON.parse(localStorage.getItem('diario_tasks') || '[]');
-    let notes = JSON.parse(localStorage.getItem('diario_notes') || '[]');
+    let tasks = [];
+    let notes = [];
     let currentFilter = 'pending';
     let currentTab = 'tasks';
 
@@ -159,9 +178,28 @@
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
 
-    function save() {
-      localStorage.setItem('diario_tasks', JSON.stringify(tasks));
-      localStorage.setItem('diario_notes', JSON.stringify(notes));
+    function showSyncStatus(status) {
+      const el = $('#syncStatus');
+      if (status === 'saving') {
+        el.textContent = "Salvataggio...";
+        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 transition-colors";
+      } else if (status === 'synced') {
+        el.textContent = "Sincronizzato";
+        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 transition-colors";
+      } else {
+        el.textContent = "Offline";
+        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 transition-colors";
+      }
+    }
+
+    function saveTasks() {
+      showSyncStatus('saving');
+      set(tasksRef, tasks).then(() => showSyncStatus('synced')).catch(() => showSyncStatus('offline'));
+    }
+
+    function saveNotes() {
+      showSyncStatus('saving');
+      set(notesRef, notes).then(() => showSyncStatus('synced')).catch(() => showSyncStatus('offline'));
     }
 
     function toast(msg) {
@@ -230,7 +268,6 @@
       if (currentFilter === 'pending') filtered = tasks.filter(t => !t.done);
       if (currentFilter === 'completed') filtered = tasks.filter(t => t.done);
 
-      // Sort: high priority first, then by due date
       filtered = [...filtered].sort((a, b) => {
         if (a.done !== b.done) return a.done ? 1 : -1;
         const prio = { high: 0, medium: 1, low: 2 };
@@ -285,16 +322,14 @@
 
         el.querySelector('.toggle-btn').addEventListener('click', () => {
           task.done = !task.done;
-          save();
-          renderTasks();
+          saveTasks();
           toast(task.done ? 'Segnata come fatta ✓' : 'Rimessa tra le cose da fare');
         });
 
         el.querySelector('.delete-btn').addEventListener('click', () => {
           if (confirm('Eliminare questa cosa da fare?')) {
             tasks = tasks.filter(t => t.id !== task.id);
-            save();
-            renderTasks();
+            saveTasks();
             toast('Eliminata');
           }
         });
@@ -309,8 +344,7 @@
           task.title = newTitle.trim() || task.title;
           task.desc = newDesc.trim();
           task.due = newDue.trim() || null;
-          save();
-          renderTasks();
+          saveTasks();
           toast('Modificata');
         });
 
@@ -350,9 +384,8 @@
         done: false,
         created: Date.now()
       });
-      save();
+      saveTasks();
       $('#taskForm').reset();
-      renderTasks();
       toast('Aggiunta!');
     });
 
@@ -380,8 +413,7 @@
         el.querySelector('.delete-note').addEventListener('click', () => {
           if (confirm('Eliminare questa nota?')) {
             notes = notes.filter(n => n.id !== note.id);
-            save();
-            renderNotes();
+            saveNotes();
             toast('Nota eliminata');
           }
         });
@@ -397,9 +429,8 @@
         content: $('#noteContent').value.trim(),
         created: Date.now()
       });
-      save();
+      saveNotes();
       $('#noteForm').reset();
-      renderNotes();
       toast('Nota salvata');
     });
 
@@ -426,9 +457,8 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.tasks)) tasks = data.tasks;
           if (Array.isArray(data.notes)) notes = data.notes;
-          save();
-          renderTasks();
-          renderNotes();
+          saveTasks();
+          saveNotes();
           toast('Dati importati con successo!');
         } catch {
           toast('File non valido');
@@ -438,9 +468,23 @@
       e.target.value = '';
     });
 
-    // ========== Init ==========
-    renderTasks();
-    renderNotes();
+    // ========== Inizializzazione e Sincronizzazione in Tempo Reale ==========
+    
+    // Ascolta i cambiamenti dal database e aggiorna la grafica
+    onValue(tasksRef, (snapshot) => {
+      const data = snapshot.val();
+      tasks = data ? Object.values(data) : [];
+      renderTasks();
+      showSyncStatus('synced');
+    });
+
+    onValue(notesRef, (snapshot) => {
+      const data = snapshot.val();
+      notes = data ? Object.values(data) : [];
+      renderNotes();
+      showSyncStatus('synced');
+    });
+
   </script>
 </body>
 </html>
