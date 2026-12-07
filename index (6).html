@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diario a Due</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .task-enter { animation: slideIn 0.25s ease-out; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .line-through-smooth { text-decoration-thickness: 2px; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          2
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Diario a Due</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Il vostro spazio condiviso</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Cambia tema">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <button id="exportBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Esporta dati">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+        <button id="importBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Importa dati">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        </button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6">
+
+    <!-- Tabs -->
+    <div class="flex gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl mb-6">
+      <button data-tab="tasks" class="tab-btn flex-1 py-2.5 rounded-lg text-sm font-medium transition bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400">
+        Cose da fare
+      </button>
+      <button data-tab="notes" class="tab-btn flex-1 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Note
+      </button>
+    </div>
+
+    <!-- ============ TASKS TAB ============ -->
+    <div id="tasksTab">
+      <!-- Add form -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 mb-6">
+        <form id="taskForm" class="space-y-3">
+          <input type="text" id="taskTitle" placeholder="Cosa dobbiamo fare?" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-base" />
+          <textarea id="taskDesc" placeholder="Dettagli (opzionale)" rows="2"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm resize-none"></textarea>
+          <div class="flex flex-wrap gap-3 items-center">
+            <div class="flex items-center gap-2">
+              <label class="text-sm text-slate-500">Scadenza</label>
+              <input type="date" id="taskDue"
+                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-sm text-slate-500">Priorità</label>
+              <select id="taskPriority"
+                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <option value="low">Bassa</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+            <button type="submit"
+              class="ml-auto px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition shadow-sm">
+              Aggiungi
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+        <button data-filter="pending" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-primary-500 text-white">Da fare</button>
+        <button data-filter="completed" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Fatte</button>
+        <button data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Tutte</button>
+      </div>
+
+      <!-- Task list -->
+      <div id="taskList" class="space-y-3"></div>
+      <p id="emptyTasks" class="text-center text-slate-400 py-12 hidden">Nessuna cosa da fare. Aggiungine una!</p>
+    </div>
+
+    <!-- ============ NOTES TAB ============ -->
+    <div id="notesTab" class="hidden">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 mb-6">
+        <form id="noteForm" class="space-y-3">
+          <input type="text" id="noteTitle" placeholder="Titolo della nota" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 text-base" />
+          <textarea id="noteContent" placeholder="Scrivi qui la nota..." rows="4" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm resize-none"></textarea>
+          <button type="submit"
+            class="w-full sm:w-auto px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition shadow-sm">
+            Salva nota
+          </button>
+        </form>
+      </div>
+
+      <div id="noteList" class="space-y-4"></div>
+      <p id="emptyNotes" class="text-center text-slate-400 py-12 hidden">Nessuna nota ancora.</p>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <script>
+    // ========== State ==========
+    let tasks = JSON.parse(localStorage.getItem('diario_tasks') || '[]');
+    let notes = JSON.parse(localStorage.getItem('diario_notes') || '[]');
+    let currentFilter = 'pending';
+    let currentTab = 'tasks';
+
+    // ========== Helpers ==========
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function save() {
+      localStorage.setItem('diario_tasks', JSON.stringify(tasks));
+      localStorage.setItem('diario_notes', JSON.stringify(notes));
+    }
+
+    function toast(msg) {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return null;
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function isOverdue(iso) {
+      if (!iso) return false;
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const due = new Date(iso + 'T00:00:00');
+      return due < today;
+    }
+
+    // ========== Theme ==========
+    const themeBtn = $('#themeBtn');
+    if (localStorage.getItem('diario_theme') === 'dark' ||
+        (!localStorage.getItem('diario_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('diario_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ========== Tabs ==========
+    $$('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        $$('.tab-btn').forEach(b => {
+          b.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
+          b.classList.add('text-slate-600', 'dark:text-slate-400');
+        });
+        btn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+
+        if (currentTab === 'tasks') {
+          $('#tasksTab').classList.remove('hidden');
+          $('#notesTab').classList.add('hidden');
+        } else {
+          $('#tasksTab').classList.add('hidden');
+          $('#notesTab').classList.remove('hidden');
+        }
+      });
+    });
+
+    // ========== Tasks ==========
+    function renderTasks() {
+      const list = $('#taskList');
+      list.innerHTML = '';
+
+      let filtered = tasks;
+      if (currentFilter === 'pending') filtered = tasks.filter(t => !t.done);
+      if (currentFilter === 'completed') filtered = tasks.filter(t => t.done);
+
+      // Sort: high priority first, then by due date
+      filtered = [...filtered].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        const prio = { high: 0, medium: 1, low: 2 };
+        if (prio[a.priority] !== prio[b.priority]) return prio[a.priority] - prio[b.priority];
+        if (a.due && b.due) return a.due.localeCompare(b.due);
+        if (a.due) return -1;
+        if (b.due) return 1;
+        return b.created - a.created;
+      });
+
+      $('#emptyTasks').classList.toggle('hidden', filtered.length > 0);
+
+      filtered.forEach(task => {
+        const el = document.createElement('div');
+        el.className = 'task-enter bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex gap-3 group';
+        if (task.done) el.classList.add('opacity-70');
+
+        const priorityColor = {
+          high: 'bg-red-500',
+          medium: 'bg-amber-400',
+          low: 'bg-emerald-400'
+        }[task.priority];
+
+        const overdue = !task.done && isOverdue(task.due);
+
+        el.innerHTML = `
+          <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500' : 'border-slate-300 dark:border-slate-500'} flex items-center justify-center transition hover:scale-110">
+            ${task.done ? '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full mt-2 flex-shrink-0 ${priorityColor}"></span>
+              <div class="flex-1">
+                <p class="font-medium ${task.done ? 'line-through line-through-smooth text-slate-400' : ''}">${escapeHtml(task.title)}</p>
+                ${task.desc ? `<p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 ${task.done ? 'line-through' : ''}">${escapeHtml(task.desc)}</p>` : ''}
+                <div class="flex flex-wrap gap-2 mt-2 text-xs">
+                  ${task.due ? `<span class="px-2 py-0.5 rounded-md ${overdue ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${overdue ? '⚠️ ' : '📅 '}${formatDate(task.due)}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 capitalize">${task.priority === 'high' ? 'Alta' : task.priority === 'medium' ? 'Media' : 'Bassa'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+            <button class="edit-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-primary-500" title="Modifica">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </button>
+            <button class="delete-btn p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500" title="Elimina">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+
+        el.querySelector('.toggle-btn').addEventListener('click', () => {
+          task.done = !task.done;
+          save();
+          renderTasks();
+          toast(task.done ? 'Segnata come fatta ✓' : 'Rimessa tra le cose da fare');
+        });
+
+        el.querySelector('.delete-btn').addEventListener('click', () => {
+          if (confirm('Eliminare questa cosa da fare?')) {
+            tasks = tasks.filter(t => t.id !== task.id);
+            save();
+            renderTasks();
+            toast('Eliminata');
+          }
+        });
+
+        el.querySelector('.edit-btn').addEventListener('click', () => {
+          const newTitle = prompt('Titolo:', task.title);
+          if (newTitle === null) return;
+          const newDesc = prompt('Descrizione:', task.desc || '');
+          if (newDesc === null) return;
+          const newDue = prompt('Scadenza (YYYY-MM-DD) o lascia vuoto:', task.due || '');
+          if (newDue === null) return;
+          task.title = newTitle.trim() || task.title;
+          task.desc = newDesc.trim();
+          task.due = newDue.trim() || null;
+          save();
+          renderTasks();
+          toast('Modificata');
+        });
+
+        list.appendChild(el);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // Filters
+    $$('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        $$('.filter-btn').forEach(b => {
+          b.classList.remove('bg-primary-500', 'text-white');
+          b.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-primary-500', 'text-white');
+        btn.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+        renderTasks();
+      });
+    });
+
+    // Add task
+    $('#taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = $('#taskTitle').value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: uid(),
+        title,
+        desc: $('#taskDesc').value.trim(),
+        due: $('#taskDue').value || null,
+        priority: $('#taskPriority').value,
+        done: false,
+        created: Date.now()
+      });
+      save();
+      $('#taskForm').reset();
+      renderTasks();
+      toast('Aggiunta!');
+    });
+
+    // ========== Notes ==========
+    function renderNotes() {
+      const list = $('#noteList');
+      list.innerHTML = '';
+      $('#emptyNotes').classList.toggle('hidden', notes.length > 0);
+
+      [...notes].sort((a,b) => b.created - a.created).forEach(note => {
+        const el = document.createElement('div');
+        el.className = 'task-enter bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm';
+        el.innerHTML = `
+          <div class="flex justify-between items-start gap-3">
+            <div>
+              <h3 class="font-semibold text-lg">${escapeHtml(note.title)}</h3>
+              <p class="text-xs text-slate-400 mt-1">${new Date(note.created).toLocaleString('it-IT')}</p>
+            </div>
+            <button class="delete-note p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500" title="Elimina">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(note.content)}</p>
+        `;
+        el.querySelector('.delete-note').addEventListener('click', () => {
+          if (confirm('Eliminare questa nota?')) {
+            notes = notes.filter(n => n.id !== note.id);
+            save();
+            renderNotes();
+            toast('Nota eliminata');
+          }
+        });
+        list.appendChild(el);
+      });
+    }
+
+    $('#noteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      notes.unshift({
+        id: uid(),
+        title: $('#noteTitle').value.trim(),
+        content: $('#noteContent').value.trim(),
+        created: Date.now()
+      });
+      save();
+      $('#noteForm').reset();
+      renderNotes();
+      toast('Nota salvata');
+    });
+
+    // ========== Export / Import ==========
+    $('#exportBtn').addEventListener('click', () => {
+      const data = { tasks, notes, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `diario-a-due-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('File esportato!');
+    });
+
+    $('#importBtn').addEventListener('click', () => $('#importFile').click());
+    $('#importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.tasks)) tasks = data.tasks;
+          if (Array.isArray(data.notes)) notes = data.notes;
+          save();
+          renderTasks();
+          renderNotes();
+          toast('Dati importati con successo!');
+        } catch {
+          toast('File non valido');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // ========== Init ==========
+    renderTasks();
+    renderNotes();
+  </script>
+</body>
+</html>
