@@ -26,23 +26,14 @@
     
     body { 
       font-family: 'Inter', system-ui, sans-serif; 
-      /* Nuovo Sfondo a gradiente morbido */
       background-attachment: fixed;
     }
 
-    /* Scrollbar personalizzata */
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { 
-      background: #cbd5e1; 
-      border-radius: 10px; 
-    }
-    .dark ::-webkit-scrollbar-thumb { 
-      background: #475569; 
-    }
-    ::-webkit-scrollbar-thumb:hover { 
-      background: #94a3b8; 
-    }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
     .task-enter { animation: slideIn 0.25s ease-out; }
     @keyframes slideIn {
@@ -50,12 +41,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .line-through-smooth { text-decoration-thickness: 2px; }
+    
     @keyframes pop {
       0% { transform: scale(1); }
       50% { transform: scale(1.3); }
       100% { transform: scale(1); }
     }
     .animate-pop { animation: pop 0.3s ease-in-out; }
+    
     @keyframes slideOut {
       to { opacity: 0; transform: translateX(50px); }
     }
@@ -64,12 +57,13 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Header con effetto Vetro (Glassmorphism) -->
+  <!-- Header con effetto Vetro e nuovo Logo -->
   <header class="sticky top-0 z-30 bg-white/70 dark:bg-slate-900/70 backdrop-blur-lg border-b border-white/20 dark:border-slate-800/50 shadow-sm">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-primary-500/30">
-          2
+        <!-- Nuova Icona Diario -->
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-400 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         </div>
         <div>
           <h1 class="font-bold text-xl tracking-tight leading-tight">Diario a Due</h1>
@@ -97,7 +91,6 @@
 
   <main class="max-w-3xl mx-auto px-4 py-6 pb-24">
 
-    <!-- Tabs in stile "Segmented Control" Apple -->
     <div class="flex gap-1 p-1.5 bg-slate-200/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-2xl mb-8 shadow-inner border border-white/20 dark:border-slate-700/50 max-w-sm mx-auto">
       <button data-tab="tasks" class="tab-btn flex-1 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400">
         Cose da fare
@@ -110,7 +103,6 @@
     <!-- ============ TASKS TAB ============ -->
     <div id="tasksTab">
       
-      <!-- Add form con effetto Vetro -->
       <div id="taskFormContainer" class="hidden md:block bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white/40 dark:border-slate-700/60 p-5 mb-8 transition-all duration-300">
         <form id="taskForm" class="space-y-3">
           <input type="text" id="taskTitle" placeholder="Cosa dobbiamo fare?" required
@@ -132,7 +124,6 @@
                 <option value="high">Alta</option>
               </select>
             </div>
-            <!-- Bottone con Gradiente -->
             <button type="submit"
               class="ml-auto px-6 py-2.5 bg-gradient-to-r from-primary-500 to-indigo-500 hover:from-primary-600 hover:to-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all active:scale-95">
               Aggiungi
@@ -141,17 +132,14 @@
         </form>
       </div>
 
-      <!-- Filters -->
       <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
         <button data-filter="pending" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-primary-500 text-white shadow-sm">Da fare</button>
         <button data-filter="completed" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition">Fatte</button>
         <button data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition">Tutte</button>
       </div>
 
-      <!-- Task list -->
       <div id="taskList" class="space-y-3"></div>
       
-      <!-- Empty State Illustrato -->
       <div id="emptyTasks" class="text-center py-16 hidden flex flex-col items-center justify-center opacity-60">
         <svg class="w-24 h-24 mb-4 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <p class="text-lg font-medium text-slate-400">Tutto fatto! Godetevi una pausa ☕</p>
@@ -173,10 +161,8 @@
         </form>
       </div>
 
-      <!-- Griglia per le note (stile post-it) -->
       <div id="noteList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       
-      <!-- Empty State Illustrato -->
       <div id="emptyNotes" class="text-center py-16 hidden flex flex-col items-center justify-center opacity-60">
         <svg class="w-24 h-24 mb-4 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
         <p class="text-lg font-medium text-slate-400">Nessuna nota. Scrivete un pensiero!</p>
@@ -184,15 +170,12 @@
     </div>
   </main>
 
-  <!-- FAB con Gradiente -->
   <button id="fabBtn" class="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-gradient-to-tr from-primary-500 to-indigo-500 text-white rounded-full shadow-lg shadow-primary-500/40 flex items-center justify-center hover:scale-105 transition-all duration-300 z-40">
     <svg id="fabIcon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
   </button>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-slate-800 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
-  <!-- Script con Firebase (Modulo) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
@@ -216,13 +199,10 @@
     let notes = [];
     let currentFilter = 'pending';
     let currentTab = 'tasks';
-    let isSavingTasks = false;
-    let isSavingNotes = false;
 
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
 
-    // Palette colori per le Note (Post-it)
     const noteColors = [
       'bg-amber-100/90 dark:bg-amber-900/30 border-amber-200 dark:border-amber-700/50',
       'bg-rose-100/90 dark:bg-rose-900/30 border-rose-200 dark:border-rose-700/50',
@@ -246,29 +226,23 @@
     }
 
     function saveTasks() {
-      isSavingTasks = true;
       showSyncStatus('saving');
       set(tasksRef, tasks).then(() => {
         showSyncStatus('synced');
-        setTimeout(() => { isSavingTasks = false; }, 1000); 
       }).catch((error) => {
         console.error("Errore Firebase tasks:", error);
         showSyncStatus('offline');
-        isSavingTasks = false;
         toast("Errore di connessione");
       });
     }
 
     function saveNotes() {
-      isSavingNotes = true;
       showSyncStatus('saving');
       set(notesRef, notes).then(() => {
         showSyncStatus('synced');
-        setTimeout(() => { isSavingNotes = false; }, 1000);
       }).catch((error) => {
         console.error("Errore Firebase notes:", error);
         showSyncStatus('offline');
-        isSavingNotes = false;
         toast("Errore di connessione");
       });
     }
@@ -366,7 +340,6 @@
         
         const borderClass = task.priority === 'high' ? 'border-l-red-500' : task.priority === 'medium' ? 'border-l-amber-400' : 'border-l-emerald-400';
         
-        // Card con Glassmorphism e ombre premium
         el.className = `task-enter group relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-white/50 dark:border-slate-700/50 border-l-4 ${borderClass} p-4 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-none hover:-translate-y-0.5 transition-all duration-200 flex gap-3`;
         
         if (task.done) el.classList.add('opacity-60 grayscale-[30%]');
@@ -403,20 +376,27 @@
           </div>
         `;
 
+        // --- FIX: Il dato viene aggiornato subito, non dopo 300ms ---
         el.querySelector('.toggle-btn').addEventListener('click', (e) => {
           const btn = e.currentTarget;
+          
           if (!task.done) {
+            // Animazione visiva
             btn.classList.add('bg-emerald-500', 'border-emerald-500', 'animate-pop');
             btn.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
             
+            // Aggiorna il dato e salva IMMEDIATAMENTE
+            task.done = true;
+            saveTasks();   
+            toast('Segnata come fatta ✓');
+
+            // Ritarda solo la grafica per far vedere l'animazione, ma i dati sono salvi
             setTimeout(() => {
-              task.done = !task.done;
               renderTasks(); 
-              saveTasks();   
-              toast('Segnata come fatta ✓');
             }, 300);
           } else {
-            task.done = !task.done;
+            // Se la si rimette da fare
+            task.done = false;
             renderTasks(); 
             saveTasks();   
             toast('Rimessa tra le cose da fare');
@@ -495,7 +475,6 @@
       toast('Aggiunta!');
     });
 
-    // ========== NOTES ==========
     function renderNotes() {
       const list = $('#noteList');
       list.innerHTML = '';
@@ -504,7 +483,6 @@
       [...notes].sort((a,b) => b.created - a.created).forEach(note => {
         const el = document.createElement('div');
         
-        // Assegna un colore in base all'ID della nota per mantenerlo sempre uguale
         const colorIndex = note.id.charCodeAt(0) % noteColors.length;
         const bgClass = noteColors[colorIndex];
 
@@ -582,19 +560,27 @@
       e.target.value = '';
     });
 
+    // Sincronizzazione in tempo reale più sicura (senza conflitti di overwrite)
     onValue(tasksRef, (snapshot) => {
-      if (isSavingTasks) return; 
       const data = snapshot.val();
-      tasks = data ? Object.values(data) : [];
-      renderTasks();
+      const newTasks = data ? Object.values(data) : [];
+      
+      // Aggiorna solo se i dati sono effettivamente diversi
+      if (JSON.stringify(newTasks) !== JSON.stringify(tasks)) {
+        tasks = newTasks;
+        renderTasks();
+      }
       showSyncStatus('synced');
     });
 
     onValue(notesRef, (snapshot) => {
-      if (isSavingNotes) return; 
       const data = snapshot.val();
-      notes = data ? Object.values(data) : [];
-      renderNotes();
+      const newNotes = data ? Object.values(data) : [];
+      
+      if (JSON.stringify(newNotes) !== JSON.stringify(notes)) {
+        notes = newNotes;
+        renderNotes();
+      }
       showSyncStatus('synced');
     });
 
