@@ -57,11 +57,10 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Header con effetto Vetro e nuovo Logo -->
+  <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/70 dark:bg-slate-900/70 backdrop-blur-lg border-b border-white/20 dark:border-slate-800/50 shadow-sm">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Nuova Icona Diario -->
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-400 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         </div>
@@ -100,9 +99,7 @@
       </button>
     </div>
 
-    <!-- ============ TASKS TAB ============ -->
     <div id="tasksTab">
-      
       <div id="taskFormContainer" class="hidden md:block bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white/40 dark:border-slate-700/60 p-5 mb-8 transition-all duration-300">
         <form id="taskForm" class="space-y-3">
           <input type="text" id="taskTitle" placeholder="Cosa dobbiamo fare?" required
@@ -146,7 +143,6 @@
       </div>
     </div>
 
-    <!-- ============ NOTES TAB ============ -->
     <div id="notesTab" class="hidden">
       <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white/40 dark:border-slate-700/60 p-5 mb-8">
         <form id="noteForm" class="space-y-3">
@@ -199,6 +195,10 @@
     let notes = [];
     let currentFilter = 'pending';
     let currentTab = 'tasks';
+    
+    // VARIABILI PER PREVENIRE IL BUG DELLA SOVRASCRITTURA
+    let isSavingTasks = false;
+    let isSavingNotes = false;
 
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
@@ -226,23 +226,34 @@
     }
 
     function saveTasks() {
+      isSavingTasks = true;
       showSyncStatus('saving');
-      set(tasksRef, tasks).then(() => {
-        showSyncStatus('synced');
+      
+      // Creiamo una copia profonda per evitare che Firebase modifichi l'array originale
+      const tasksToSave = JSON.parse(JSON.stringify(tasks));
+      
+      set(tasksRef, tasksToSave).then(() => {
+        // Il flag isSavingTasks verrà messo a false solo quando Firebase ci conferma i dati nel listener qui sotto
       }).catch((error) => {
         console.error("Errore Firebase tasks:", error);
         showSyncStatus('offline');
+        isSavingTasks = false;
         toast("Errore di connessione");
       });
     }
 
     function saveNotes() {
+      isSavingNotes = true;
       showSyncStatus('saving');
-      set(notesRef, notes).then(() => {
-        showSyncStatus('synced');
+      
+      const notesToSave = JSON.parse(JSON.stringify(notes));
+      
+      set(notesRef, notesToSave).then(() => {
+        // Stessa logica per le note
       }).catch((error) => {
         console.error("Errore Firebase notes:", error);
         showSyncStatus('offline');
+        isSavingNotes = false;
         toast("Errore di connessione");
       });
     }
@@ -346,6 +357,7 @@
 
         const overdue = !task.done && isOverdue(task.due);
 
+        // PULSANTI VISIBILI SU MOBILE (opacity-100 md:opacity-0 md:group-hover:opacity-100)
         el.innerHTML = `
           <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500 shadow-sm shadow-primary-500/50' : 'border-slate-300 dark:border-slate-600 hover:border-primary-500'} flex items-center justify-center transition-all duration-200 hover:scale-110">
             ${task.done ? '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
@@ -366,7 +378,7 @@
             </div>
           </div>
           
-          <div class="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 justify-center">
+          <div class="flex flex-col gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 justify-center">
             <button class="edit-btn p-1.5 rounded-lg text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700 hover:text-primary-500 transition-colors" title="Modifica">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
@@ -376,26 +388,23 @@
           </div>
         `;
 
-        // --- FIX: Il dato viene aggiornato subito, non dopo 300ms ---
         el.querySelector('.toggle-btn').addEventListener('click', (e) => {
           const btn = e.currentTarget;
           
           if (!task.done) {
-            // Animazione visiva
             btn.classList.add('bg-emerald-500', 'border-emerald-500', 'animate-pop');
             btn.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
             
-            // Aggiorna il dato e salva IMMEDIATAMENTE
+            // Impostiamo done = true e salviamo SUBITO
             task.done = true;
             saveTasks();   
             toast('Segnata come fatta ✓');
 
-            // Ritarda solo la grafica per far vedere l'animazione, ma i dati sono salvi
+            // Ritardiamo solo l'aggiornamento grafico di 300ms per l'animazione
             setTimeout(() => {
               renderTasks(); 
             }, 300);
           } else {
-            // Se la si rimette da fare
             task.done = false;
             renderTasks(); 
             saveTasks();   
@@ -560,12 +569,22 @@
       e.target.value = '';
     });
 
-    // Sincronizzazione in tempo reale più sicura (senza conflitti di overwrite)
+    // ========== SISTEMA DI SINCRONIZZAZIONE BLINDATO ==========
+    
     onValue(tasksRef, (snapshot) => {
       const data = snapshot.val();
       const newTasks = data ? Object.values(data) : [];
       
-      // Aggiorna solo se i dati sono effettivamente diversi
+      // Se stiamo salvando, controlliamo se i dati in arrivo sono quelli che abbiamo appena inviato
+      if (isSavingTasks) {
+        if (JSON.stringify(newTasks) === JSON.stringify(tasks)) {
+          isSavingTasks = false; // Il salvataggio è andato a buon fine
+          showSyncStatus('synced');
+        } else {
+          return; // È una vecchia copia dei dati, la ignoriamo per non sovrascrivere la nostra modifica
+        }
+      }
+      
       if (JSON.stringify(newTasks) !== JSON.stringify(tasks)) {
         tasks = newTasks;
         renderTasks();
@@ -576,6 +595,15 @@
     onValue(notesRef, (snapshot) => {
       const data = snapshot.val();
       const newNotes = data ? Object.values(data) : [];
+      
+      if (isSavingNotes) {
+        if (JSON.stringify(newNotes) === JSON.stringify(notes)) {
+          isSavingNotes = false;
+          showSyncStatus('synced');
+        } else {
+          return; 
+        }
+      }
       
       if (JSON.stringify(newNotes) !== JSON.stringify(notes)) {
         notes = newNotes;
