@@ -23,63 +23,42 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-    body { 
-      font-family: 'Inter', system-ui, sans-serif; 
-      background-attachment: fixed;
-    }
-
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-    .dark ::-webkit-scrollbar-thumb { background: #475569; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
+    body { font-family: 'Inter', system-ui, sans-serif; }
     .task-enter { animation: slideIn 0.25s ease-out; }
     @keyframes slideIn {
       from { opacity: 0; transform: translateY(-8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .line-through-smooth { text-decoration-thickness: 2px; }
-    
-    @keyframes pop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.3); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop { animation: pop 0.3s ease-in-out; }
-    
-    @keyframes slideOut {
-      to { opacity: 0; transform: translateX(50px); }
-    }
-    .animate-slide-out { animation: slideOut 0.3s ease-in forwards; }
   </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <header class="sticky top-0 z-30 bg-white/70 dark:bg-slate-900/70 backdrop-blur-lg border-b border-white/20 dark:border-slate-800/50 shadow-sm">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-400 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <div class="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          2
         </div>
         <div>
-          <h1 class="font-bold text-xl tracking-tight leading-tight">Diario a Due</h1>
+          <h1 class="font-bold text-lg leading-tight">Diario a Due</h1>
           <div class="flex items-center gap-2 mt-0.5">
-            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Il vostro spazio condiviso</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Il vostro spazio condiviso</p>
+            <!-- Indicatore di sincronizzazione (Pallino) -->
             <span id="syncStatus" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors" title="Connessione..."></span>
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-2 bg-white/50 dark:bg-slate-800/50 p-1 rounded-xl shadow-inner border border-white/20 dark:border-slate-700/50">
-        <button id="themeBtn" class="p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition" title="Cambia tema">
-          <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      <div class="flex items-center gap-2">
+        <button id="themeBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Cambia tema">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
-        <button id="exportBtn" class="p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition" title="Esporta dati">
+        <button id="exportBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Esporta dati">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         </button>
-        <button id="importBtn" class="p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition" title="Importa dati">
+        <button id="importBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Importa dati">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         </button>
         <input type="file" id="importFile" accept=".json" class="hidden" />
@@ -87,94 +66,92 @@
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-6 pb-24">
+  <main class="max-w-3xl mx-auto px-4 py-6">
 
-    <div class="flex gap-1 p-1.5 bg-slate-200/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-2xl mb-8 shadow-inner border border-white/20 dark:border-slate-700/50 max-w-sm mx-auto">
-      <button data-tab="tasks" class="tab-btn flex-1 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400">
+    <!-- Tabs -->
+    <div class="flex gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl mb-6">
+      <button data-tab="tasks" class="tab-btn flex-1 py-2.5 rounded-lg text-sm font-medium transition bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400">
         Cose da fare
       </button>
-      <button data-tab="notes" class="tab-btn flex-1 py-2 rounded-xl text-sm font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+      <button data-tab="notes" class="tab-btn flex-1 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         Note
       </button>
     </div>
 
+    <!-- ============ TASKS TAB ============ -->
     <div id="tasksTab">
-      <div id="taskFormContainer" class="hidden md:block bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white/40 dark:border-slate-700/60 p-5 mb-8 transition-all duration-300">
+      <!-- Add form -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 mb-6">
         <form id="taskForm" class="space-y-3">
           <input type="text" id="taskTitle" placeholder="Cosa dobbiamo fare?" required
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-base font-medium placeholder-slate-400" />
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-base" />
           <textarea id="taskDesc" placeholder="Dettagli (opzionale)" rows="2"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm resize-none placeholder-slate-400"></textarea>
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm resize-none"></textarea>
           <div class="flex flex-wrap gap-3 items-center">
             <div class="flex items-center gap-2">
-              <label class="text-sm font-medium text-slate-500">Scadenza</label>
+              <label class="text-sm text-slate-500">Scadenza</label>
               <input type="date" id="taskDue"
-                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
             </div>
             <div class="flex items-center gap-2">
-              <label class="text-sm font-medium text-slate-500">Priorità</label>
+              <label class="text-sm text-slate-500">Priorità</label>
               <select id="taskPriority"
-                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <option value="low">Bassa</option>
                 <option value="medium" selected>Media</option>
                 <option value="high">Alta</option>
               </select>
             </div>
             <button type="submit"
-              class="ml-auto px-6 py-2.5 bg-gradient-to-r from-primary-500 to-indigo-500 hover:from-primary-600 hover:to-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all active:scale-95">
+              class="ml-auto px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition shadow-sm">
               Aggiungi
             </button>
           </div>
         </form>
       </div>
 
+      <!-- Filters -->
       <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
-        <button data-filter="pending" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-primary-500 text-white shadow-sm">Da fare</button>
-        <button data-filter="completed" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition">Fatte</button>
-        <button data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition">Tutte</button>
+        <button data-filter="pending" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-primary-500 text-white">Da fare</button>
+        <button data-filter="completed" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Fatte</button>
+        <button data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Tutte</button>
       </div>
 
+      <!-- Task list -->
       <div id="taskList" class="space-y-3"></div>
-      
-      <div id="emptyTasks" class="text-center py-16 hidden flex flex-col items-center justify-center opacity-60">
-        <svg class="w-24 h-24 mb-4 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <p class="text-lg font-medium text-slate-400">Tutto fatto! Godetevi una pausa ☕</p>
-      </div>
+      <p id="emptyTasks" class="text-center text-slate-400 py-12 hidden">Nessuna cosa da fare. Aggiungine una!</p>
     </div>
 
+    <!-- ============ NOTES TAB ============ -->
     <div id="notesTab" class="hidden">
-      <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white/40 dark:border-slate-700/60 p-5 mb-8">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 mb-6">
         <form id="noteForm" class="space-y-3">
           <input type="text" id="noteTitle" placeholder="Titolo della nota" required
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-base font-medium placeholder-slate-400" />
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 text-base" />
           <textarea id="noteContent" placeholder="Scrivi qui la nota..." rows="4" required
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm resize-none placeholder-slate-400"></textarea>
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm resize-none"></textarea>
           <button type="submit"
-            class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-primary-500 to-indigo-500 hover:from-primary-600 hover:to-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-primary-500/30 transition-all active:scale-95">
+            class="w-full sm:w-auto px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition shadow-sm">
             Salva nota
           </button>
         </form>
       </div>
 
-      <div id="noteList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-      
-      <div id="emptyNotes" class="text-center py-16 hidden flex flex-col items-center justify-center opacity-60">
-        <svg class="w-24 h-24 mb-4 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        <p class="text-lg font-medium text-slate-400">Nessuna nota. Scrivete un pensiero!</p>
-      </div>
+      <div id="noteList" class="space-y-4"></div>
+      <p id="emptyNotes" class="text-center text-slate-400 py-12 hidden">Nessuna nota ancora.</p>
     </div>
   </main>
 
-  <button id="fabBtn" class="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-gradient-to-tr from-primary-500 to-indigo-500 text-white rounded-full shadow-lg shadow-primary-500/40 flex items-center justify-center hover:scale-105 transition-all duration-300 z-40">
-    <svg id="fabIcon" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-  </button>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-slate-800 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
-
+  <!-- Script con Firebase (Modulo) -->
   <script type="module">
+    // Import Firebase
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
+    // Configurazione Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyBkfisfhcBgOeGxn3qDTvzlyNl4elPnKaQ",
       authDomain: "diario-6eee6.firebaseapp.com",
@@ -185,40 +162,36 @@
       appId: "1:346303554192:web:75c5500175411dbc4b2e15"
     };
 
+    // Inizializza Firebase
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const tasksRef = ref(db, 'tasks');
     const notesRef = ref(db, 'notes');
 
+    // ========== State ==========
     let tasks = [];
     let notes = [];
     let currentFilter = 'pending';
     let currentTab = 'tasks';
     
+    // Flag per prevenire il conflitto di sovrascrittura durante il salvataggio
     let isSavingTasks = false;
     let isSavingNotes = false;
 
+    // ========== Helpers ==========
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
-
-    const noteColors = [
-      'bg-amber-100/90 dark:bg-amber-900/30 border-amber-200 dark:border-amber-700/50',
-      'bg-rose-100/90 dark:bg-rose-900/30 border-rose-200 dark:border-rose-700/50',
-      'bg-sky-100/90 dark:bg-sky-900/30 border-sky-200 dark:border-sky-700/50',
-      'bg-emerald-100/90 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-700/50',
-      'bg-purple-100/90 dark:bg-purple-900/30 border-purple-200 dark:border-purple-700/50'
-    ];
 
     function showSyncStatus(status) {
       const el = $('#syncStatus');
       if (status === 'saving') {
-        el.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors shadow-[0_0_8px_rgba(251,191,36,0.6)]";
+        el.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors";
         el.title = "Salvataggio in corso...";
       } else if (status === 'synced') {
-        el.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 transition-colors shadow-[0_0_8px_rgba(16,185,129,0.6)]";
+        el.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 transition-colors";
         el.title = "Tutto sincronizzato";
       } else {
-        el.className = "w-2.5 h-2.5 rounded-full bg-red-500 transition-colors shadow-[0_0_8px_rgba(239,68,68,0.6)]";
+        el.className = "w-2.5 h-2.5 rounded-full bg-red-500 transition-colors";
         el.title = "Offline / Errore di connessione";
       }
     }
@@ -228,6 +201,7 @@
       showSyncStatus('saving');
       set(tasksRef, tasks).then(() => {
         showSyncStatus('synced');
+        // Rilascia il lucchetto dopo 1 secondo per permettere a Firebase di sincronizzarsi
         setTimeout(() => { isSavingTasks = false; }, 1000); 
       }).catch((error) => {
         console.error("Errore Firebase tasks:", error);
@@ -276,6 +250,7 @@
       return due < today;
     }
 
+    // ========== Theme ==========
     const themeBtn = $('#themeBtn');
     if (localStorage.getItem('diario_theme') === 'dark' ||
         (!localStorage.getItem('diario_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -286,39 +261,28 @@
       localStorage.setItem('diario_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    const fabBtn = $('#fabBtn');
-    const fabIcon = $('#fabIcon');
-    const taskFormContainer = $('#taskFormContainer');
-
-    fabBtn.addEventListener('click', () => {
-      taskFormContainer.classList.toggle('hidden');
-      fabIcon.classList.toggle('rotate-45');
-    });
-
+    // ========== Tabs ==========
     $$('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentTab = btn.dataset.tab;
         $$('.tab-btn').forEach(b => {
           b.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
-          b.classList.add('text-slate-500', 'dark:text-slate-400');
+          b.classList.add('text-slate-600', 'dark:text-slate-400');
         });
         btn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
-        btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-400');
 
         if (currentTab === 'tasks') {
           $('#tasksTab').classList.remove('hidden');
           $('#notesTab').classList.add('hidden');
-          fabBtn.classList.remove('hidden'); 
         } else {
           $('#tasksTab').classList.add('hidden');
           $('#notesTab').classList.remove('hidden');
-          fabBtn.classList.add('hidden'); 
-          taskFormContainer.classList.add('hidden'); 
-          fabIcon.classList.remove('rotate-45');
         }
       });
     });
 
+    // ========== Tasks ==========
     function renderTasks() {
       const list = $('#taskList');
       list.innerHTML = '';
@@ -342,28 +306,30 @@
       filtered.forEach(task => {
         const el = document.createElement('div');
         
+        // Bordo colorato sinistro in base alla priorità
         const borderClass = task.priority === 'high' ? 'border-l-red-500' : task.priority === 'medium' ? 'border-l-amber-400' : 'border-l-emerald-400';
         
-        el.className = `task-enter group relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-white/50 dark:border-slate-700/50 border-l-4 ${borderClass} p-4 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-none hover:-translate-y-0.5 transition-all duration-200 flex gap-3`;
+        // Card con hover effect e bordo colorato
+        el.className = `task-enter group relative bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 border-l-4 ${borderClass} p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex gap-3`;
         
-        if (task.done) el.classList.add('opacity-60 grayscale-[30%]');
+        if (task.done) el.classList.add('opacity-60');
 
         const overdue = !task.done && isOverdue(task.due);
 
-        // Pulsanti sempre visibili su mobile
         el.innerHTML = `
-          <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500 shadow-sm shadow-primary-500/50' : 'border-slate-300 dark:border-slate-600 hover:border-primary-500'} flex items-center justify-center transition-all duration-200 hover:scale-110">
+          <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500' : 'border-slate-300 dark:border-slate-500 hover:border-primary-500'} flex items-center justify-center transition-all duration-200 hover:scale-110">
             ${task.done ? '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
           </button>
           <div class="flex-1 min-w-0">
             <div class="flex items-start gap-2">
               <div class="flex-1">
-                <p class="font-semibold text-[15px] ${task.done ? 'line-through line-through-smooth text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(task.title)}</p>
+                <p class="font-medium text-[15px] ${task.done ? 'line-through line-through-smooth text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(task.title)}</p>
                 ${task.desc ? `<p class="text-sm text-slate-500 dark:text-slate-400 mt-1 ${task.done ? 'line-through' : ''}">${escapeHtml(task.desc)}</p>` : ''}
                 
-                <div class="flex flex-wrap gap-2 mt-2.5 text-[11px] font-bold tracking-wide">
+                <!-- Tag moderni e soft -->
+                <div class="flex flex-wrap gap-2 mt-2.5 text-[11px] font-medium">
                   ${task.due ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md ${overdue ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400'}">${overdue ? '⚠️' : '📅'} ${formatDate(task.due)}</span>` : ''}
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400 uppercase">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400 capitalize">
                     ${task.priority === 'high' ? '🔴 Alta' : task.priority === 'medium' ? '🟡 Media' : '🟢 Bassa'}
                   </span>
                 </div>
@@ -371,8 +337,9 @@
             </div>
           </div>
           
-          <div class="flex flex-col gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 justify-center">
-            <button class="edit-btn p-1.5 rounded-lg text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700 hover:text-primary-500 transition-colors" title="Modifica">
+          <!-- Pulsanti verticali -->
+          <div class="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 justify-center">
+            <button class="edit-btn p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-primary-500 transition-colors" title="Modifica">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
             <button class="delete-btn p-1.5 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-500 transition-colors" title="Elimina">
@@ -381,44 +348,19 @@
           </div>
         `;
 
-        // --- IL FIX DEFINITIVO ---
-        el.querySelector('.toggle-btn').addEventListener('click', (e) => {
-          const btn = e.currentTarget;
-          
-          if (!task.done) {
-            // 1. Il dato viene aggiornato IMMEDIATAMENTE. Nessun timeout, nessuna attesa.
-            task.done = true;
-            saveTasks();   
-            toast('Segnata come fatta ✓');
-            
-            // 2. L'animazione visiva parte subito
-            btn.classList.add('bg-emerald-500', 'border-emerald-500', 'animate-pop');
-            btn.innerHTML = '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
-            
-            // 3. Solo la grafica aspetta 300ms, ma i dati sono già salvi
-            setTimeout(() => {
-              renderTasks(); 
-            }, 300);
-          } else {
-            task.done = false;
-            saveTasks();   
-            renderTasks(); 
-            toast('Rimessa tra le cose da fare');
-          }
+        el.querySelector('.toggle-btn').addEventListener('click', () => {
+          task.done = !task.done;
+          renderTasks(); 
+          saveTasks();   
+          toast(task.done ? 'Segnata come fatta ✓' : 'Rimessa tra le cose da fare');
         });
 
         el.querySelector('.delete-btn').addEventListener('click', () => {
           if (confirm('Eliminare questa cosa da fare?')) {
-            // Aggiorniamo subito i dati per evitare conflitti col database
-            const originalTasks = [...tasks];
             tasks = tasks.filter(t => t.id !== task.id);
+            renderTasks(); 
             saveTasks();
-            
-            el.classList.add('animate-slide-out');
-            setTimeout(() => {
-              renderTasks(); 
-              toast('Eliminata');
-            }, 300);
+            toast('Eliminata');
           }
         });
 
@@ -432,8 +374,8 @@
           task.title = newTitle.trim() || task.title;
           task.desc = newDesc.trim();
           task.due = newDue.trim() || null;
-          saveTasks();
           renderTasks(); 
+          saveTasks();
           toast('Modificata');
         });
 
@@ -445,19 +387,21 @@
       return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    // Filters
     $$('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentFilter = btn.dataset.filter;
         $$('.filter-btn').forEach(b => {
-          b.classList.remove('bg-primary-500', 'text-white', 'shadow-sm');
-          b.classList.add('bg-white/60', 'dark:bg-slate-800/60', 'backdrop-blur-sm', 'text-slate-500', 'dark:text-slate-400', 'hover:bg-white', 'dark:hover:bg-slate-800');
+          b.classList.remove('bg-primary-500', 'text-white');
+          b.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
         });
-        btn.classList.add('bg-primary-500', 'text-white', 'shadow-sm');
-        btn.classList.remove('bg-white/60', 'dark:bg-slate-800/60', 'backdrop-blur-sm', 'text-slate-500', 'dark:text-slate-400', 'hover:bg-white', 'dark:hover:bg-slate-800');
+        btn.classList.add('bg-primary-500', 'text-white');
+        btn.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
         renderTasks();
       });
     });
 
+    // Add task
     $('#taskForm').addEventListener('submit', e => {
       e.preventDefault();
       const title = $('#taskTitle').value.trim();
@@ -471,17 +415,13 @@
         done: false,
         created: Date.now()
       });
-      saveTasks();   
       renderTasks(); 
+      saveTasks();   
       $('#taskForm').reset();
-      
-      if (window.innerWidth < 768) {
-        taskFormContainer.classList.add('hidden');
-        fabIcon.classList.remove('rotate-45');
-      }
       toast('Aggiunta!');
     });
 
+    // ========== Notes ==========
     function renderNotes() {
       const list = $('#noteList');
       list.innerHTML = '';
@@ -489,28 +429,24 @@
 
       [...notes].sort((a,b) => b.created - a.created).forEach(note => {
         const el = document.createElement('div');
-        
-        const colorIndex = note.id.charCodeAt(0) % noteColors.length;
-        const bgClass = noteColors[colorIndex];
-
-        el.className = `task-enter ${bgClass} rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow border relative group`;
+        el.className = 'task-enter bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm';
         el.innerHTML = `
           <div class="flex justify-between items-start gap-3">
             <div>
-              <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100">${escapeHtml(note.title)}</h3>
-              <p class="text-[11px] font-medium text-slate-500/70 dark:text-slate-400/70 mt-1">${new Date(note.created).toLocaleString('it-IT')}</p>
+              <h3 class="font-semibold text-lg">${escapeHtml(note.title)}</h3>
+              <p class="text-xs text-slate-400 mt-1">${new Date(note.created).toLocaleString('it-IT')}</p>
             </div>
-            <button class="delete-note p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-500 transition-colors" title="Elimina">
+            <button class="delete-note p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500" title="Elimina">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
           </div>
-          <p class="mt-3 text-slate-700 dark:text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(note.content)}</p>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(note.content)}</p>
         `;
         el.querySelector('.delete-note').addEventListener('click', () => {
           if (confirm('Eliminare questa nota?')) {
             notes = notes.filter(n => n.id !== note.id);
-            saveNotes();
             renderNotes(); 
+            saveNotes();
             toast('Nota eliminata');
           }
         });
@@ -526,12 +462,13 @@
         content: $('#noteContent').value.trim(),
         created: Date.now()
       });
-      saveNotes();
       renderNotes(); 
+      saveNotes();
       $('#noteForm').reset();
       toast('Nota salvata');
     });
 
+    // ========== Export / Import ==========
     $('#exportBtn').addEventListener('click', () => {
       const data = { tasks, notes, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -554,10 +491,10 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.tasks)) tasks = data.tasks;
           if (Array.isArray(data.notes)) notes = data.notes;
-          saveTasks();
-          saveNotes();
           renderTasks(); 
           renderNotes(); 
+          saveTasks();
+          saveNotes();
           toast('Dati importati con successo!');
         } catch {
           toast('File non valido');
@@ -567,9 +504,11 @@
       e.target.value = '';
     });
 
-    // Sincronizzazione con lucchetto anti-sovrascrittura
+    // ========== Inizializzazione e Sincronizzazione in Tempo Reale ==========
+    
+    // Ascolta i cambiamenti dal database
     onValue(tasksRef, (snapshot) => {
-      if (isSavingTasks) return; // Ignora gli aggiornamenti di Firebase mentre stiamo salvando
+      if (isSavingTasks) return; 
       const data = snapshot.val();
       tasks = data ? Object.values(data) : [];
       renderTasks();
