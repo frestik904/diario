@@ -43,10 +43,10 @@
         </div>
         <div>
           <h1 class="font-bold text-lg leading-tight">Diario a Due</h1>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 mt-0.5">
             <p class="text-xs text-slate-500 dark:text-slate-400">Il vostro spazio condiviso</p>
-            <!-- Indicatore di sincronizzazione -->
-            <span id="syncStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">Connessione...</span>
+            <!-- Indicatore di sincronizzazione (Pallino) -->
+            <span id="syncStatus" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors" title="Connessione..."></span>
           </div>
         </div>
       </div>
@@ -185,14 +185,14 @@
     function showSyncStatus(status) {
       const el = $('#syncStatus');
       if (status === 'saving') {
-        el.textContent = "Salvataggio...";
-        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 transition-colors";
+        el.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors";
+        el.title = "Salvataggio in corso...";
       } else if (status === 'synced') {
-        el.textContent = "Sincronizzato";
-        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 transition-colors";
+        el.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 transition-colors";
+        el.title = "Tutto sincronizzato";
       } else {
-        el.textContent = "Offline";
-        el.className = "text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 transition-colors";
+        el.className = "w-2.5 h-2.5 rounded-full bg-red-500 transition-colors";
+        el.title = "Offline / Errore di connessione";
       }
     }
 
@@ -305,39 +305,44 @@
 
       filtered.forEach(task => {
         const el = document.createElement('div');
-        el.className = 'task-enter bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex gap-3 group';
-        if (task.done) el.classList.add('opacity-70');
-
-        const priorityColor = {
-          high: 'bg-red-500',
-          medium: 'bg-amber-400',
-          low: 'bg-emerald-400'
-        }[task.priority];
+        
+        // Bordo colorato sinistro in base alla priorità
+        const borderClass = task.priority === 'high' ? 'border-l-red-500' : task.priority === 'medium' ? 'border-l-amber-400' : 'border-l-emerald-400';
+        
+        // Card con hover effect e bordo colorato
+        el.className = `task-enter group relative bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 border-l-4 ${borderClass} p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex gap-3`;
+        
+        if (task.done) el.classList.add('opacity-60');
 
         const overdue = !task.done && isOverdue(task.due);
 
         el.innerHTML = `
-          <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500' : 'border-slate-300 dark:border-slate-500'} flex items-center justify-center transition hover:scale-110">
+          <button class="toggle-btn flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 ${task.done ? 'bg-primary-500 border-primary-500' : 'border-slate-300 dark:border-slate-500 hover:border-primary-500'} flex items-center justify-center transition-all duration-200 hover:scale-110">
             ${task.done ? '<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
           </button>
           <div class="flex-1 min-w-0">
             <div class="flex items-start gap-2">
-              <span class="w-2 h-2 rounded-full mt-2 flex-shrink-0 ${priorityColor}"></span>
               <div class="flex-1">
-                <p class="font-medium ${task.done ? 'line-through line-through-smooth text-slate-400' : ''}">${escapeHtml(task.title)}</p>
-                ${task.desc ? `<p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 ${task.done ? 'line-through' : ''}">${escapeHtml(task.desc)}</p>` : ''}
-                <div class="flex flex-wrap gap-2 mt-2 text-xs">
-                  ${task.due ? `<span class="px-2 py-0.5 rounded-md ${overdue ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${overdue ? '⚠️ ' : '📅 '}${formatDate(task.due)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 capitalize">${task.priority === 'high' ? 'Alta' : task.priority === 'medium' ? 'Media' : 'Bassa'}</span>
+                <p class="font-medium text-[15px] ${task.done ? 'line-through line-through-smooth text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(task.title)}</p>
+                ${task.desc ? `<p class="text-sm text-slate-500 dark:text-slate-400 mt-1 ${task.done ? 'line-through' : ''}">${escapeHtml(task.desc)}</p>` : ''}
+                
+                <!-- Tag moderni e soft -->
+                <div class="flex flex-wrap gap-2 mt-2.5 text-[11px] font-medium">
+                  ${task.due ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md ${overdue ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400'}">${overdue ? '⚠️' : '📅'} ${formatDate(task.due)}</span>` : ''}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400 capitalize">
+                    ${task.priority === 'high' ? '🔴 Alta' : task.priority === 'medium' ? '🟡 Media' : '🟢 Bassa'}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
-          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
-            <button class="edit-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-primary-500" title="Modifica">
+          
+          <!-- Pulsanti verticali -->
+          <div class="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 justify-center">
+            <button class="edit-btn p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-primary-500 transition-colors" title="Modifica">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
-            <button class="delete-btn p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500" title="Elimina">
+            <button class="delete-btn p-1.5 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-500 transition-colors" title="Elimina">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
           </div>
@@ -345,15 +350,15 @@
 
         el.querySelector('.toggle-btn').addEventListener('click', () => {
           task.done = !task.done;
-          renderTasks(); // Aggiorna subito la grafica
-          saveTasks();   // Poi salva
+          renderTasks(); 
+          saveTasks();   
           toast(task.done ? 'Segnata come fatta ✓' : 'Rimessa tra le cose da fare');
         });
 
         el.querySelector('.delete-btn').addEventListener('click', () => {
           if (confirm('Eliminare questa cosa da fare?')) {
             tasks = tasks.filter(t => t.id !== task.id);
-            renderTasks(); // Aggiorna subito
+            renderTasks(); 
             saveTasks();
             toast('Eliminata');
           }
@@ -369,7 +374,7 @@
           task.title = newTitle.trim() || task.title;
           task.desc = newDesc.trim();
           task.due = newDue.trim() || null;
-          renderTasks(); // Aggiorna subito
+          renderTasks(); 
           saveTasks();
           toast('Modificata');
         });
@@ -410,8 +415,8 @@
         done: false,
         created: Date.now()
       });
-      renderTasks(); // Aggiorna subito la grafica (così non "sparisce")
-      saveTasks();   // Poi invia a Firebase
+      renderTasks(); 
+      saveTasks();   
       $('#taskForm').reset();
       toast('Aggiunta!');
     });
@@ -440,7 +445,7 @@
         el.querySelector('.delete-note').addEventListener('click', () => {
           if (confirm('Eliminare questa nota?')) {
             notes = notes.filter(n => n.id !== note.id);
-            renderNotes(); // Aggiorna subito
+            renderNotes(); 
             saveNotes();
             toast('Nota eliminata');
           }
@@ -457,7 +462,7 @@
         content: $('#noteContent').value.trim(),
         created: Date.now()
       });
-      renderNotes(); // Aggiorna subito
+      renderNotes(); 
       saveNotes();
       $('#noteForm').reset();
       toast('Nota salvata');
@@ -486,8 +491,8 @@
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.tasks)) tasks = data.tasks;
           if (Array.isArray(data.notes)) notes = data.notes;
-          renderTasks(); // Aggiorna subito
-          renderNotes(); // Aggiorna subito
+          renderTasks(); 
+          renderNotes(); 
           saveTasks();
           saveNotes();
           toast('Dati importati con successo!');
@@ -503,7 +508,7 @@
     
     // Ascolta i cambiamenti dal database
     onValue(tasksRef, (snapshot) => {
-      if (isSavingTasks) return; // Se stiamo salvando, ignora i dati vecchi dal server
+      if (isSavingTasks) return; 
       const data = snapshot.val();
       tasks = data ? Object.values(data) : [];
       renderTasks();
@@ -511,7 +516,7 @@
     });
 
     onValue(notesRef, (snapshot) => {
-      if (isSavingNotes) return; // Se stiamo salvando, ignora i dati vecchi dal server
+      if (isSavingNotes) return; 
       const data = snapshot.val();
       notes = data ? Object.values(data) : [];
       renderNotes();
